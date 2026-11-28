@@ -4,7 +4,7 @@ const HTML_CONTENT = `
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Card Tab - 我的导航</title>
+    <title>Card Tab - 导航</title>
     <meta name="description" content="Cloudflare Workers 上的轻量化导航页面">
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22grad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20style%3D%22stop-color%3A%2310b981%3Bstop-opacity%3A1%22%20%2F%3E%3Cstop%20offset%3D%22100%25%22%20style%3D%22stop-color%3A%230d9488%3Bstop-opacity%3A1%22%20%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2224%22%20fill%3D%22url%28%23grad%29%22%2F%3E%3Cpath%20d%3D%22M64%2024l12.36%2025.04L104%2054.1l-20%2020.48%204.72%2027.52L64%2088.89%2039.28%20101.1%2044%2073.58%2024%2054.1l27.64-5.06L64%2024z%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
     <!-- BEGIN TAILWIND CSS（勿手动编辑） -->
@@ -240,6 +240,84 @@ const HTML_CONTENT = `
         html.dark .card-status-tag.offline {
             color: #f87171;
         }
+
+        /* ===== 壁纸皮肤(内置主题「二次元壁纸」专用) =====
+           结构样式常驻本表,由 __applyThemeVars 依据 themeKind/themeName 开关
+           html.ani-wallpaper 类:不激活时以下规则全部不生效,伪元素也不渲染。
+           壁纸:LoliAPI 随机二次元图,横屏/竖屏自动切换,每次刷新换一张(由 API 侧随机)。 */
+
+        /* 背景层让位:默认那层 --background 实底会盖住壁纸,壁纸模式下改由蒙版层负责压字 */
+        html.ani-wallpaper #bg-layer {
+            background: transparent;
+        }
+
+        /* 壁纸层,压在最底(z 低于 -z-10 的背景层) */
+        html.ani-wallpaper body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -60;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            /* 可调旋钮:想让文字更清晰就加 blur(2~6px);图太亮把 brightness 降到 .85,太暗升到 1.15 */
+            filter: brightness(1);
+            transform: scale(1.04); /* 轻微放大,避免边缘露白 */
+        }
+
+        /* 自适应:横屏用横图,竖屏用竖图 */
+        @media (orientation: landscape) {
+            html.ani-wallpaper body::before {
+                background-image: url("https://www.loliapi.com/acg/pc/");
+            }
+        }
+        @media (orientation: portrait) {
+            html.ani-wallpaper body::before {
+                background-image: url("https://www.loliapi.com/acg/pe/");
+            }
+        }
+
+        /* 蒙版层:压住花花绿绿的壁纸,保证文字可读 */
+        html.ani-wallpaper body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -55;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(245, 248, 255, .62), rgba(238, 242, 252, .78));
+        }
+        html.ani-wallpaper.dark body::after {
+            background: linear-gradient(180deg, rgba(10, 14, 26, .58), rgba(8, 11, 20, .76));
+        }
+
+        /* 玻璃面板:弹窗/下拉只有半透明底色没有模糊,壁纸模式下补齐毛玻璃 */
+        html.ani-wallpaper #dialog-box,
+        html.ani-wallpaper #password-dialog-box,
+        html.ani-wallpaper #category-dialog-box,
+        html.ani-wallpaper #theme-dialog-box,
+        html.ani-wallpaper #custom-alert-box,
+        html.ani-wallpaper #custom-confirm-box,
+        html.ani-wallpaper #profile-dropdown,
+        html.ani-wallpaper #search-engine-menu {
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+        }
+        html.ani-wallpaper #dialog-box,
+        html.ani-wallpaper #password-dialog-box,
+        html.ani-wallpaper #category-dialog-box,
+        html.ani-wallpaper #theme-dialog-box,
+        html.ani-wallpaper #custom-alert-box,
+        html.ani-wallpaper #custom-confirm-box {
+            box-shadow: 0 12px 34px -20px rgba(20, 30, 60, .5);
+        }
+        html.ani-wallpaper.dark #dialog-box,
+        html.ani-wallpaper.dark #password-dialog-box,
+        html.ani-wallpaper.dark #category-dialog-box,
+        html.ani-wallpaper.dark #theme-dialog-box,
+        html.ani-wallpaper.dark #custom-alert-box,
+        html.ani-wallpaper.dark #custom-confirm-box {
+            box-shadow: 0 12px 34px -20px rgba(0, 0, 0, .8);
+        }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,6 +424,15 @@ const HTML_CONTENT = `
             }
             // 应用外部主题变量
             window.__applyThemeVars = function (themeData, isDark) {
+                // 壁纸皮肤开关:仅内置「二次元壁纸」点亮。皮肤的结构 CSS 常驻基础样式表(见
+                // 「壁纸皮肤」段),这里只负责挂类;判断走 themeKind/themeName 这两个 localStorage
+                // 键,而不往 themeData 里塞字段 —— 这条链路在云同步、发布给访客时都能原样保留,
+                // 服务端的主题消毒器无需放行新字段。
+                var __ani = false;
+                try {
+                    __ani = (localStorage.getItem('themeKind') === 'builtin' && localStorage.getItem('themeName') === '二次元壁纸');
+                } catch (e) { /* 忽略 */ }
+                document.documentElement.classList.toggle('ani-wallpaper', __ani);
                 document.querySelectorAll('[data-theme-var]').forEach(el => el.remove());
                 if (!themeData) return;
                 const layer = (isDark ? themeData.dark : themeData.light) || themeData.light || {};
@@ -456,7 +543,7 @@ const HTML_CONTENT = `
 <body class="min-h-screen font-sans text-base-foreground transition-colors duration-300">
     
     <!-- 背景层 -->
-    <div class="fixed inset-0 -z-10 h-full w-full overflow-hidden bg-base dark:bg-base">
+    <div id="bg-layer" class="fixed inset-0 -z-10 h-full w-full overflow-hidden bg-base dark:bg-base">
         <!-- <div class="absolute inset-0 bg-gradient-to-br from-[var(--background)] to-[var(--secondary)] dark:from-[var(--background)] dark:to-[var(--card)]"></div> -->
         <div class="absolute top-[-5%] left-[-10%] w-[800px] h-[800px] bg-[color-mix(in_oklab,color-mix(in_oklab,var(--primary)_45%,var(--background))_30%,transparent)] dark:bg-[color-mix(in_oklab,color-mix(in_oklab,var(--primary)_25%,var(--background))_30%,transparent)] rounded-full blur-[120px]"></div>
         <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-300/30 dark:bg-purple-600/20 rounded-full blur-[120px]"></div>
@@ -2794,9 +2881,53 @@ const HTML_CONTENT = `
     }
 
     /* ===== 主题皮肤 ===== */
-    // 内置推荐主题库：preview 色值仅用于卡片渲染（零网络），应用时经 fetchTheme 拉取全量 cssVars
+    // 内置壁纸主题「二次元壁纸」：不走 tweakcn 拉取，数据内联在此（applyBuiltinById 有内联分支）。
+    // 毛玻璃 + 随机壁纸的结构样式在基础样式表「壁纸皮肤」段，由 __applyThemeVars 挂类开关；
+    // 这里的 rgba 半透明底色负责让卡片/弹窗/顶栏透出壁纸，蓝紫主色压住整体调子。
+    const ANI_WALLPAPER_DATA = {
+        light: {
+            background: '#EDF1F8',
+            foreground: '#1B2333',
+            card: 'rgba(255,255,255,0.62)',
+            'card-foreground': '#1B2333',
+            primary: '#4A7FE8',
+            'primary-foreground': '#FFFFFF',
+            secondary: 'rgba(255,255,255,0.55)',
+            'secondary-foreground': '#3E4A61',
+            muted: 'rgba(255,255,255,0.48)',
+            'muted-foreground': '#64708A',
+            accent: 'rgba(74,127,232,0.14)',
+            'accent-foreground': '#3B66BA',
+            border: 'rgba(255,255,255,0.75)',
+            input: 'rgba(255,255,255,0.85)',
+            ring: '#4A7FE8',
+            'font-sans': "'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        },
+        dark: {
+            background: '#0A0E19',
+            foreground: '#E9EEFA',
+            card: 'rgba(18,24,38,0.60)',
+            'card-foreground': '#E9EEFA',
+            primary: '#7FA9FF',
+            'primary-foreground': '#0A1220',
+            secondary: 'rgba(28,36,54,0.55)',
+            'secondary-foreground': '#BAC4D8',
+            muted: 'rgba(28,36,54,0.50)',
+            'muted-foreground': '#8C97AE',
+            accent: 'rgba(127,169,255,0.16)',
+            'accent-foreground': '#A9C4FF',
+            border: 'rgba(255,255,255,0.15)',
+            input: 'rgba(255,255,255,0.20)',
+            ring: '#7FA9FF',
+            'font-sans': "'HarmonyOS Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        }
+    };
+
+    // 内置推荐主题库：preview 色值仅用于卡片渲染（零网络），应用时经 fetchTheme 拉取全量 cssVars；
+    // 带 data 字段的条目（如「二次元壁纸」）为内联主题，直接用 data，不发起请求
     const BUILTIN_THEMES = [
         { id: 'default', name: '默认配色', tags: ['清爽绿'], preview: { light: { background: '#ffffff', foreground: '#334155', primary: '#16a34a', secondary: '#f1f5f9', accent: '#4ade80' }, dark: { background: '#0f172a', foreground: '#e2e8f0', primary: '#4ade80', secondary: '#1e293b', accent: '#22c55e' } }, builtin: true },
+        { id: 'ani-wallpaper', name: '二次元壁纸', tags: ['蓝紫毛玻璃 · 随机壁纸'], preview: { light: { background: '#EDF1F8', foreground: '#1B2333', primary: '#4A7FE8', secondary: '#A3BEF4', accent: '#C7D8F9' }, dark: { background: '#0A0E19', foreground: '#E9EEFA', primary: '#7FA9FF', secondary: '#354460', accent: '#5F7EC2' } }, builtin: true, data: ANI_WALLPAPER_DATA },
         { id: 'claude', name: 'Claude', tags: ['暖色'], preview: { light: { background: '#faf9f5', foreground: '#4a4540', primary: '#d97757', secondary: '#ece9e2', accent: '#e9e5dc' }, dark: { background: '#262624', foreground: '#d4cfc4', primary: '#cd6e4e', secondary: '#3d3c38', accent: '#33322e' } } },
         { id: 'amethyst-haze', name: 'Amethyst Haze', tags: ['优雅紫'], preview: { light: { background: '#f5f3f8', foreground: '#4a4160', primary: '#7c5fa8', secondary: '#cbbde0', accent: '#d8a2b8' }, dark: { background: '#251f33', foreground: '#e7e2f1', primary: '#9d82c4', secondary: '#4a4160', accent: '#b0748f' } } },
         { id: 'catppuccin', name: 'Catppuccin', tags: ['柔和'], preview: { light: { background: '#eff1f5', foreground: '#4c4f69', primary: '#7287fd', secondary: '#ccd0da', accent: '#f9b8c4' }, dark: { background: '#303446', foreground: '#c6d0f5', primary: '#a6d189', secondary: '#414559', accent: '#f2d5cf' } } },
@@ -2937,6 +3068,17 @@ const HTML_CONTENT = `
         saveLastSnapshot(snapshotCurrentTheme());
         setCardLoading(true, name);
         try {
+            // 内联主题（如「二次元壁纸」）：数据就在 BUILTIN_THEMES 条目里，不必拉取
+            const inline = BUILTIN_THEMES.find(b => b.id === id && b.data);
+            if (inline) {
+                applyThemeData({
+                    data: { light: inline.data.light, dark: inline.data.dark, theme: {}, fonts: null },
+                    name: inline.name,
+                    kind: 'builtin',
+                    source: 'tweakcn:' + inline.id
+                });
+                return;
+            }
             const t = await fetchTheme(id);
             if (!t) throw new Error('主题数据为空');
             const themeLayer = t.theme || {};
@@ -3396,6 +3538,18 @@ const HTML_CONTENT = `
         if (!id) { themeStatus('链接无效，请提供 tweakcn 主题链接', true); return; }
         saveLastSnapshot(snapshotCurrentTheme());
         try {
+            // 内联主题也允许从输入框直接用 id 应用（如输入 ani-wallpaper）
+            const inline = BUILTIN_THEMES.find(b => b.id === id && b.data);
+            if (inline) {
+                applyThemeData({
+                    data: { light: inline.data.light, dark: inline.data.dark, theme: {}, fonts: null },
+                    name: inline.name,
+                    kind: 'builtin',
+                    source: 'tweakcn:' + inline.id
+                });
+                themeStatus('主题应用成功（已保存）。', false);
+                return;
+            }
             const t = await fetchTheme(id);
             const themeLayer = t.theme || {};
             const tLight = Object.assign({}, themeLayer, t.light || {});
